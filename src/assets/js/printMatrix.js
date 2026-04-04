@@ -1,5 +1,28 @@
 ﻿import { makeGlitch } from "./makeGlitch";
 
+const vertexShaderSource = `
+attribute vec2 position;
+varying vec2 vUv;
+
+void main() {
+  vUv = position * 0.5 + 0.5; // convert [-1,1] → [0,1]
+  gl_Position = vec4(position, 0.0, 1.0);
+}
+`;
+
+const fragmentShaderSource = `
+precision mediump float;
+
+uniform sampler2D u_texture;
+varying vec2 vUv;
+
+void main() {
+  gl_FragColor = texture2D(u_texture, vUv);
+}
+`;
+
+
+
 export const printMatrix = (figure, symbolsPositions, redSymbols, figcaption, blockquote, pByWords) => {
     // figure = []; figureDimensions.x, figureDimensions.right, figureDimensions.right - figureDimensions.x
     // symbolsPositions = []; //index, isWhiteSpace, x, y, right, bottom
@@ -10,10 +33,130 @@ export const printMatrix = (figure, symbolsPositions, redSymbols, figcaption, bl
     context.globalCompositeOperation = 'lighter';
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+
+    canvas.style.display = 'none';
+
     const textStrip = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
     let render = 0;
     let allowGlitch = true;
     const maxStripCount = 60;
+
+
+
+
+    const glCanvas = document.createElement('canvas');
+    glCanvas.width = canvas.width;
+    glCanvas.height = canvas.height;
+
+    const gl = glCanvas.getContext('webgl');
+
+    matrix.appendChild(glCanvas);
+
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    // gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+
+
+
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        canvas
+    );
+
+    // gl.enable(gl.BLEND);
+    // gl.blendFunc(gl.ONE, gl.ONE);
+    gl.disable(gl.BLEND);
+
+    function createShader(gl, type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        return shader;
+    }
+
+    const vs = createShader(gl, gl.VERTEX_SHADER, vertexShaderSource);
+    const fs = createShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource);
+
+    const program = gl.createProgram();
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+
+    gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([
+            -1, -1,
+            1, -1,
+            -1, 1,
+            1, 1,
+        ]),
+        gl.STATIC_DRAW
+    );
+
+    const position = gl.getAttribLocation(program, 'position');
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+
+    const timeLoc = gl.getUniformLocation(program, 'time');
+    const resLoc = gl.getUniformLocation(program, 'resolution');
+    const texLoc = gl.getUniformLocation(program, 'u_texture');
+
+
+    function renderGL(time) {
+        // update texture from 2D canvas
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texSubImage2D(
+            gl.TEXTURE_2D,
+            0,
+            0,
+            0,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            canvas
+        );
+
+        // viewport
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+
+        // uniforms
+        gl.uniform1f(timeLoc, time * 0.001);
+        gl.uniform2f(resLoc, glCanvas.width, glCanvas.height);
+
+        // bind texture
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.uniform1i(texLoc, 0);
+
+        // draw
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        // gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+
+
+
+
 
     const stripsCounted = Math.floor(canvas.width / 25);
     const stripCount = Math.min(maxStripCount, stripsCounted);
@@ -134,7 +277,7 @@ export const printMatrix = (figure, symbolsPositions, redSymbols, figcaption, bl
     function draw(now) {
         const delta = (now - lastTime) / 16.67; // normalize to ~60fps
         lastTime = now;
-                frameSkip++;
+        frameSkip++;
         if (frameSkip % 2 !== 0) {
             requestAnimationFrame(draw);
             return;
@@ -143,8 +286,8 @@ export const printMatrix = (figure, symbolsPositions, redSymbols, figcaption, bl
 
         // clear the canvas and set the properties
         context.clearRect(0, 0, canvas.width, canvas.height);
-        context.shadowOffsetX = context.shadowOffsetY = 0;
-        context.shadowBlur = 8;
+        const blurAmount = 8;
+        context.shadowBlur = blurAmount;
         context.shadowColor = '#94f475';
         for (let j = 0; j < stripCount; j++) {
             context.font = 'italic ' + stripFontSize[j] + 'px Georgia';
@@ -161,7 +304,7 @@ export const printMatrix = (figure, symbolsPositions, redSymbols, figcaption, bl
                 }
                 if (stripY[j] > lowestPosition) {
                     if (cutStrips[j]) {
-                        stripesLength[j]-=delta;
+                        stripesLength[j] -= delta;
                     };
                     cutStrips[j] = !cutStrips[j];
                     stripY[j] -= dY[j];
@@ -181,6 +324,8 @@ export const printMatrix = (figure, symbolsPositions, redSymbols, figcaption, bl
             stripYHypothetic[j] += dY[j] * delta * SPEED;
             // stripYHypothetic[j] += dY[j] * delta * SPEED;
         }
+        
+
         if (symbolsTobeStripped.length === 0) {
             allowNewStringCreate = false;
         };
@@ -196,6 +341,7 @@ export const printMatrix = (figure, symbolsPositions, redSymbols, figcaption, bl
 
         if (allowSwitchTimer) {
             requestAnimationFrame(draw)
+            renderGL(now);
         }
     }
     requestAnimationFrame(draw);

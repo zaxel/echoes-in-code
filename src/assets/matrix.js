@@ -5,7 +5,8 @@ let matrix = document.body.querySelector('.matrix');
 
 export const clearMatrix = () => {
     matrix.firstElementChild?.remove();
-    matrix.lastElementChild?.remove();
+    const canvases = matrix.querySelectorAll("canvas");
+    Array.from(canvases).forEach(el=>el.remove());
 }
 export const matrixStart = () => {
     printQuotes();
