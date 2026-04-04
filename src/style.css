@@ -1,0 +1,231 @@
+@font-face {
+    font-family: "HelveticaNeue";
+    font-display: swap;
+    src: url("./assets/font/Helvetica_Neue_Medium.woff") format("woff"), url("../fonts/Helvetica_Neue_Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+}
+@font-face {
+    font-family: "HelveticaNeue";
+    font-display: swap;
+    src: url("./assets/font/Helvetica_Neue_Bold.woff") format("woff"), url("../fonts/Helvetica_Neue_Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+}
+
+:root {
+  --text: #f4f3ec;
+  --bg: #3E282BFF;
+  
+  --serif: "HelveticaNeue", serif;
+
+  font: 18px/150% var(--serif);
+  color: var(--text);
+  background: var(--bg);
+
+}
+
+*{
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+html, body{
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+
+.matrix p,
+.matrix cite {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.matrix p {
+  font-family: Georgia;
+  /* font-family: var(--serif); */
+  color: white;
+  font-size: 28px;
+  font-style: italic;
+  font-weight: 300;
+  padding-bottom: 2rem;
+}
+
+.matrix cite {
+  font-family: verdana;
+  font-size: .9rem;
+  color: #aaa;
+  
+  font-style: normal;
+  font-weight: 500;
+}
+.matrix figure{
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 600px;
+  height: auto;
+  padding: 8px;
+}
+.matrix blockquote {
+  display: block;
+  margin: 0 auto;
+  text-align: left;
+}
+.matrix {
+  width: 100%;
+  height: 100%;
+  background-color: black;
+  position: relative;
+  overflow: hidden;
+}
+.matrix .glitch{
+  position: relative;
+  display: inline-block;
+  /* white-space: nowrap; */
+  /* word-break: keep-all; */
+}
+.matrix .glitch::before, .glitch::after{
+  content: var(--content,'');
+  color: var(--color, white);
+  white-space: nowrap;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  background-color: black;
+}
+
+.matrix litch-author::before, 
+.matrix .glitch-author::after{
+  color: #aaa;
+}
+.matrix .glitch::before{
+  left: 6px;
+  text-shadow: 2px 0 #00ffea;
+  animation: effect 3s infinite linear;
+}
+.matrix .glitch::after{
+  left: 3px;
+  text-shadow: -2px 0 #00ffea;
+  animation: effect 2s infinite linear;
+}
+@-webkit-keyframes effect{
+  0%{
+    clip:rect(55px, 9999px, 56px, 0)
+  }
+  5%{
+    clip:rect(47px, 9999px, 30px, 0)
+  }
+  10%{
+    clip:rect(33px, 9999px, 36px, 0)
+  }
+  15%{
+    clip:rect(35px, 9999px, 9px, 0)
+  }
+  20%{
+    clip:rect(63px, 9999px, 59px, 0)
+  }
+  25%{
+    clip:rect(96px, 9999px, 98px, 0)
+  }
+  30%{
+    clip:rect(48px, 9999px, 77px, 0)
+  }
+  35%{
+    clip:rect(50px, 9999px, 34px, 0)
+  }
+  40%{
+    clip:rect(60px, 9999px, 72px, 0)
+  }
+  45%{
+    clip:rect(10px, 9999px, 81px, 0)
+  }
+  50%{
+    clip:rect(2px, 9999px, 60px, 0)
+  }
+  55%{
+    clip:rect(23px, 9999px, 89px, 0)
+  }
+  60%{
+    clip:rect(76px, 9999px, 91px, 0)
+  }
+  65%{
+    clip:rect(62px, 9999px, 30px, 0)
+  }
+  70%{
+    clip:rect(60px, 9999px, 73px, 0)
+  }
+  75%{
+    clip:rect(60px, 9999px, 87px, 0)
+  }
+  80%{
+    clip:rect(2px, 9999px, 14px, 0)
+  }
+  85%{
+    clip:rect(28px, 9999px, 87px, 0)
+  }
+  90%{
+    clip:rect(73px, 9999px, 50px, 0)
+  }
+  95%{
+    clip:rect(79px, 9999px, 70px, 0)
+  }
+  100%{
+    clip:rect(17px, 9999px, 79px, 0)
+  }
+}
+
+
+.matrix .red{
+  color: #db0000;
+  /* color: red; */
+}
+.matrix .hide{
+  opacity:0;
+  transition: all 0.3s linear;
+}
+.matrix .hide-author{
+  opacity:0;
+  transition: all 0.5s linear;
+}
+.matrix .display{
+  opacity:1;
+}
+
+.matrix .smoke{
+  display: inline-block;
+  animation: smoke 2s linear forwards; 
+}
+.matrix .word{
+  white-space: nowrap;
+}
+@keyframes smoke{
+  0%{
+    transform: rotate(0deg) translateY(0px);
+    opacity: 1;
+    filter: blur(0px);
+
+  }
+  100%{
+    transform: rotate(45deg) translateY(-250px);
+    opacity: 0;
+    filter: blur(20px);
+  }
+}
+
+
+.dark-bg-body {
+    background-color: var(--bg);
+}
+.hidden {
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+}
+.nodisplay {
+    display: none;
+}
