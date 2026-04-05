@@ -1,5 +1,4 @@
-import { quotes } from "./const/quotes.js";
-import { printQuotes } from "./js/printQuotes.js";
+import { printQuotes } from "./js/quotes.js";
 
 let matrix = document.body.querySelector('.matrix');
 

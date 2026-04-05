@@ -1,5 +1,5 @@
 ﻿import { quotes } from "../const/quotes";
-import { printMatrix } from "./printMatrix";
+import { printMatrix } from "./matrix";
 
 export const printQuotes = () => {
     const pBySymbols = document.createElement('p');

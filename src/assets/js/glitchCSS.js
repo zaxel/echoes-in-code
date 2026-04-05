@@ -1,4 +1,4 @@
-﻿import { makeSmoke } from "./makeSmoke";
+﻿import { makeSmoke } from "./smoke";
 
 export const makeGlitch = (blockquote, figcaption, pByWords) => {
     const glitchDuration = 6000;
